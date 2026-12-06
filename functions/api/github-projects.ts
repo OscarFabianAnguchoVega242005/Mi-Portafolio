@@ -88,14 +88,29 @@ function mapRepoToProject(repo: GitHubRepo): Project {
   };
 }
 
-async function fetchAllRepos(env: Env): Promise<GitHubRepo[]> {
+const MAX_PAGES = 10;
+// TTL de la caché del edge (Cache API). Evita agotar la cuota de GITHUB_TOKEN.
+const EDGE_CACHE_TTL_SECONDS = 600;
+const CLIENT_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=600';
+
+// Tipos mínimos de la Cache API de Cloudflare (caches.default no está en lib.dom).
+interface EdgeContext {
+  request: Request;
+  env: Env;
+  waitUntil?: (promise: Promise<unknown>) => void;
+}
+
+function edgeCache(): Cache | null {
+  const storage = (globalThis as { caches?: CacheStorage & { default?: Cache } }).caches;
+  return storage?.default ?? null;
+}
+
+async function fetchAllRepos(env: Env): Promise<{ repos: GitHubRepo[]; complete: boolean }> {
   const allRepos: GitHubRepo[] = [];
-  let page = 1;
   const perPage = 100;
-  let hasMore = true;
 
   const headers: Record<string, string> = {
-    'Accept': 'application/vnd.github.v3+json',
+    'Accept': 'application/vnd.github+json',
     'User-Agent': 'Portfolio-App',
   };
 
@@ -103,72 +118,95 @@ async function fetchAllRepos(env: Env): Promise<GitHubRepo[]> {
     headers['Authorization'] = `Bearer ${env.GITHUB_TOKEN}`;
   }
 
-  while (hasMore) {
+  for (let page = 1; page <= MAX_PAGES; page++) {
     const response = await fetch(`${GITHUB_API}?sort=updated&per_page=${perPage}&page=${page}&type=public`, {
       headers,
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      console.error(`GitHub API error (page ${page}):`, response.status, error);
-      break;
+      console.error(`GitHub API error (page ${page}):`, response.status);
+      return { repos: allRepos, complete: false };
     }
 
     const repos: GitHubRepo[] = await response.json();
-    console.log(`Page ${page}: fetched ${repos.length} repos`);
-
     allRepos.push(...repos);
 
     if (repos.length < perPage) {
-      hasMore = false;
-    } else {
-      page++;
+      return { repos: allRepos, complete: true };
     }
   }
 
-  return allRepos;
+  return { repos: allRepos, complete: true };
 }
 
-export async function onRequestGet(context: { request: Request; env: Env }) {
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-  };
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
 
-  if (context.request.method === 'OPTIONS') {
-    return new Response(null, { status: 200, headers: corsHeaders });
+export async function onRequestGet(context: EdgeContext) {
+  const cache = edgeCache();
+  // Clave de caché fija (sin query string): ?foo=123 no puede saltarse la caché y gastar la cuota.
+  const cacheKey = new Request(new URL('/api/github-projects', context.request.url).toString(), { method: 'GET' });
+
+  if (cache) {
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      const hit = new Response(cached.body, cached);
+      hit.headers.set('Cache-Control', CLIENT_CACHE_CONTROL);
+      hit.headers.set('X-Edge-Cache', 'HIT');
+      return hit;
+    }
   }
 
   try {
-    const repos = await fetchAllRepos(context.env);
-    console.log(`Total repos fetched: ${repos.length}`);
-    
-    const filtered = repos.filter(repo => !repo.fork && !repo.private);
-    console.log(`After filtering (no forks, no private): ${filtered.length}`);
-    
-    const projects = filtered
+    const { repos, complete } = await fetchAllRepos(context.env);
+
+    if (!complete && repos.length === 0) {
+      return new Response(JSON.stringify({ error: 'GitHub API no disponible' }), {
+        status: 502,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...corsHeaders },
+      });
+    }
+
+    const projects = repos
+      .filter(repo => !repo.fork && !repo.private)
       .map(mapRepoToProject)
       .sort((a, b) => {
         if (a.featured !== b.featured) return b.featured ? 1 : -1;
         return 0;
       });
-    
-    console.log(`Final projects: ${projects.length}`);
-    
-    return new Response(JSON.stringify({ projects, total: projects.length, source: 'github-api' }), {
+
+    const body = JSON.stringify({ projects, total: projects.length, source: 'github-api' });
+
+    // Solo se guardan en caché respuestas completas.
+    if (cache && complete) {
+      const toCache = new Response(body, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': `public, max-age=${EDGE_CACHE_TTL_SECONDS}`,
+          ...corsHeaders,
+        },
+      });
+      const put = cache.put(cacheKey, toCache).catch((error: unknown) => console.error('Cache put failed:', error));
+      if (context.waitUntil) context.waitUntil(put);
+      else await put;
+    }
+
+    return new Response(body, {
       headers: {
         'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
+        'Cache-Control': complete ? CLIENT_CACHE_CONTROL : 'no-store',
+        'X-Edge-Cache': 'MISS',
         ...corsHeaders,
       },
     });
-    
   } catch (error) {
     console.error('Error fetching GitHub repos:', error);
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...corsHeaders },
     });
   }
 }
