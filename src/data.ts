@@ -13,7 +13,7 @@ export const profile = {
   intro:
     'Desarrollo sitios web, apps móviles y sistemas IoT para emprendedores y microempresas, con la seguridad como parte del diseño y no como un parche al final.',
   location: 'Villavicencio, Colombia',
-  studies: 'Ingeniería Informática · 7.° semestre (AUNAR)',
+  studies: 'Ingeniería Informática · 8.° semestre (AUNAR)',
   company: 'Dev Pro Solutions',
   email: 'oscarfabianangucho@gmail.com',
   phone: '+57 313 300 3370',
