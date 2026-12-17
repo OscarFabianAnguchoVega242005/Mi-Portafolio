@@ -1,0 +1,160 @@
+<!doctype html>
+<!--
+  Fuente de la hoja de vida (Oscar_Angucho_HV.pdf).
+  Para regenerar el PDF:  node cv/build-cv.mjs
+  Regla: solo proyectos de repositorios PÚBLICOS (el PDF se descarga desde el sitio).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Oscar Fabián Angucho Vega · Hoja de vida</title>
+<style>
+  @font-face { font-family: 'Inter'; src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'JBM'; src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @page { size: Letter; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #111a16; --soft: #46534d; --mute: #6b7a73; --line: #d7dfdb; --acc: #15803d; }
+  body { font: 8.9pt/1.38 'Inter', 'Segoe UI', Arial, sans-serif; color: var(--ink); }
+  .page { width: 8.5in; height: 11in; padding: 0.42in 0.55in 0.3in; overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .mono { font-family: 'JBM', Consolas, monospace; }
+
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 9pt; }
+  h1 { font-size: 21pt; font-weight: 800; letter-spacing: -0.4pt; line-height: 1.1; }
+  .role { margin-top: 3pt; font-size: 10.5pt; font-weight: 600; color: var(--acc); }
+  .contact { margin-top: 7pt; display: flex; flex-wrap: wrap; gap: 2pt 14pt; color: var(--soft); font-size: 8.6pt; }
+  .contact b { color: var(--ink); font-weight: 600; }
+
+  section { margin-top: 9pt; }
+  h2 { font-size: 8.4pt; font-weight: 700; letter-spacing: 1.4pt; text-transform: uppercase; color: var(--acc);
+       display: flex; align-items: center; gap: 8pt; margin-bottom: 5pt; }
+  h2::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  p { color: var(--soft); }
+  p strong { color: var(--ink); font-weight: 600; }
+
+  .skills { display: grid; grid-template-columns: 1.15in 1fr; gap: 3pt 10pt; }
+  .skills dt { font-weight: 600; }
+  .skills dd { color: var(--soft); }
+
+  .item { margin-bottom: 6pt; break-inside: avoid; }
+  .item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
+  .item-head h3 { font-size: 10pt; font-weight: 700; }
+  .item-head h3 span { font-weight: 500; color: var(--mute); }
+  .item-head .meta { font-size: 8pt; color: var(--mute); white-space: nowrap; }
+  ul { margin-top: 2pt; padding-left: 11pt; color: var(--soft); }
+  li { margin-top: 1.5pt; }
+  li::marker { color: var(--acc); }
+  .tags { white-space: nowrap; margin-top: 2pt; font-size: 7.8pt; color: var(--mute); }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22pt; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Oscar Fabián Angucho Vega</h1>
+    <p class="role">Desarrollador Full-Stack · Enfoque en ciberseguridad</p>
+    <div class="contact">
+      <span>Villavicencio, Colombia</span>
+      <a href="mailto:oscarfabianangucho@gmail.com"><b>oscarfabianangucho@gmail.com</b></a>
+      <span>+57 313 300 3370</span>
+      <a href="https://mi-portafolio-6zn.pages.dev">Portafolio: <b>mi-portafolio-6zn.pages.dev</b></a>
+      <a href="https://github.com/OscarFabianAnguchoVega242005">GitHub: <b>github.com/OscarFabianAnguchoVega242005</b></a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Perfil</h2>
+    <p>
+      Estudiante de <strong>8.° semestre de Ingeniería Informática</strong> que desarrolla sitios web, apps móviles y
+      sistemas IoT de punta a punta: interfaz, API, base de datos y despliegue. Fundador de
+      <strong>Dev Pro Solutions</strong>, donde construyo soluciones reales para emprendedores y microempresas.
+      Trato la seguridad como parte del diseño: cabeceras y CSP, validación de datos, control de acceso por fila y
+      cero secretos en los repositorios. Aprendizaje autónomo y uso de IA para acelerar el desarrollo.
+    </p>
+  </section>
+
+  <section>
+    <h2>Habilidades técnicas</h2>
+    <dl class="skills">
+      <dt>Frontend</dt><dd>React, TypeScript, JavaScript, Tailwind CSS, Vite, HTML5, CSS3</dd>
+      <dt>Móvil</dt><dd>Flutter, Dart, Kotlin, Firebase (Auth, Firestore, notificaciones push)</dd>
+      <dt>Backend</dt><dd>Node.js, Express, Python (Flask), APIs REST, validación con Zod</dd>
+      <dt>Datos</dt><dd>PostgreSQL, Supabase (RLS, Auth, Storage), MySQL, Firestore</dd>
+      <dt>Seguridad</dt><dd>Helmet, CSP y cabeceras HTTP, CORS, JWT, rate limiting, OAuth, gestión de secretos</dd>
+      <dt>Cloud / DevOps</dt><dd>Cloudflare Pages y Workers, Vercel, Render, VPS Linux, Git, GitHub Actions</dd>
+      <dt>IoT</dt><dd>ESP32, C/C++, PlatformIO, sensores</dd>
+      <dt>IA</dt><dd>Agentes con herramientas, MCP, Gemini; Claude como asistente de desarrollo</dd>
+      <dt>En aprendizaje</dt><dd>Docker, OWASP Top 10, pruebas de penetración web en laboratorios</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Experiencia</h2>
+    <div class="item">
+      <div class="item-head">
+        <h3>Fundador y desarrollador <span>· Dev Pro Solutions</span></h3>
+        <span class="meta">Emprendimiento 100 % virtual · devpro-solutions.pages.dev</span>
+      </div>
+      <ul>
+        <li>Diseño, desarrollo y publicación de páginas web, apps Android y sistemas a la medida para clientes reales, con cabeceras de seguridad (CSP, HSTS) y llaves fuera del código.</li>
+        <li><strong>Almacén Don Diego</strong> (almacendondiego.vercel.app): tienda en línea con catálogo, carrito y aviso automático de cada venta por Telegram.</li>
+        <li><strong>La Victoria · Perfumería</strong>: tienda con carrito, pedidos por WhatsApp, registro de pedidos en base de datos y panel de administración.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Proyectos</h2>
+    <div class="two">
+      <div class="item">
+        <div class="item-head"><h3>Atlas <span>· Agente de IA</span></h3></div>
+        <p>Agente conversacional con dictado por voz, adjuntos, conversaciones compartibles y conectores con Google, Gmail y GitHub (OAuth).</p>
+        <p class="tags mono">React · TypeScript · Supabase</p>
+      </div>
+      <div class="item">
+        <div class="item-head"><h3>SmartTank <span>· Proyecto de grado</span></h3></div>
+        <p>Sistema IoT que muestra en tiempo real el nivel de agua de tanques domésticos: ESP32 con sensor ultrasónico y app Android.</p>
+        <p class="tags mono">ESP32 · C/C++ · Flutter</p>
+      </div>
+      <div class="item">
+        <div class="item-head"><h3>Nexo AI <span>· App móvil</span></h3></div>
+        <p>Agenda para Android con calendario, notas y recordatorios que suenan con la app cerrada, sincronizada entre dispositivos.</p>
+        <p class="tags mono">Flutter · Firebase · Android</p>
+      </div>
+      <div class="item">
+        <div class="item-head"><h3>Oil Industry Control <span>· Panel industrial</span></h3></div>
+        <p>Panel de monitoreo y control industrial con API en Express protegida con Helmet y validación con Zod.</p>
+        <p class="tags mono">React · TypeScript · Express · Zod</p>
+      </div>
+      <div class="item">
+        <div class="item-head"><h3>Apps Android <span>· Flutter</span></h3></div>
+        <p>Lector QR Pro, Gestor Dinero y Rápido Cobro, publicadas como APK con versiones en GitHub Releases.</p>
+        <p class="tags mono">Flutter · Dart · Android</p>
+      </div>
+      <div class="item">
+        <div class="item-head"><h3>Visor de credenciales de red <span>· Seguridad</span></h3></div>
+        <p>Herramienta local en Flask que lista las redes Wi-Fi guardadas en Windows; diseñada para no exponerse a la red.</p>
+        <p class="tags mono">Python · Flask</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Educación</h2>
+    <div class="item">
+      <div class="item-head">
+        <h3>Ingeniería Informática <span>· cursando 8.° semestre</span></h3>
+        <span class="meta">Corporación Universitaria Autónoma de Nariño (AUNAR) · Villavicencio</span>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-head">
+        <h3>Educación secundaria</h3>
+        <span class="meta">Colegio Jorge Eliécer Gaitán Ayala · Villavicencio</span>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
