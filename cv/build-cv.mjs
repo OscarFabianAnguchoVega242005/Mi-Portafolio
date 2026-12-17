@@ -16,12 +16,15 @@ const candidates = [
 const browser = candidates.find((p) => existsSync(p));
 if (!browser) throw new Error('No encontré Edge ni Chrome. Define BROWSER con la ruta del navegador.');
 
-const out = resolve('public/Oscar_Angucho_HV.pdf');
-execFileSync(browser, [
-  '--headless=new',
-  '--disable-gpu',
-  '--no-pdf-header-footer',
-  `--print-to-pdf=${out}`,
-  pathToFileURL(resolve('cv/cv.html')).href,
-], { stdio: 'ignore' });
-console.log(`CV generado: ${out}`);
+const docs = [['cv/cv.html', 'public/Oscar_Angucho_HV.pdf']]; // única versión del CV
+for (const [src, dst] of docs) {
+  const out = resolve(dst);
+  execFileSync(browser, [
+    '--headless=new',
+    '--disable-gpu',
+    '--no-pdf-header-footer',
+    `--print-to-pdf=${out}`,
+    pathToFileURL(resolve(src)).href,
+  ], { stdio: 'ignore' });
+  console.log(`CV generado: ${out}`);
+}
