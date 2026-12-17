@@ -1,35 +1,24 @@
-import { useEffect } from 'react';
-import { NavbarComponent } from './components/layout/Navbar';
-import { Footer } from './components/layout/Footer';
-import { Hero } from './components/sections/Hero';
-import { About } from './components/sections/About';
-import { Projects } from './components/sections/Projects';
-import { Skills } from './components/sections/Skills';
-import { Contact } from './components/sections/Contact';
-import { ThreeBackground } from './components/ui/ThreeBackground';
+import { Navbar } from './components/Navbar';
+import { Hero } from './components/Hero';
+import { About, Projects, Security, Skills } from './components/Sections';
+import { Contact, Footer } from './components/Contact';
 
-function App() {
-  useEffect(() => {
-    if ('scrollRestoration' in history) {
-      history.scrollRestoration = 'manual';
-    }
-    window.scrollTo(0, 0);
-  }, []);
-
+export default function App() {
   return (
     <>
-      <ThreeBackground />
-      <NavbarComponent />
-      <main id="main-content" className="relative">
+      <a href="#sobre-mi" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-bg">
+        Saltar al contenido
+      </a>
+      <Navbar />
+      <main>
         <Hero />
         <About />
         <Projects />
         <Skills />
+        <Security />
         <Contact />
       </main>
       <Footer />
     </>
   );
 }
-
-export default App;
